@@ -127,9 +127,11 @@ body::after{
 #ink-bg-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0;filter:blur(2px);transform:scale(1.03)}
 #fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:50;transition:opacity .4s ease}
 body.fx-calm #fx-canvas{opacity:.14}
-/* 打开弹窗/抽屉时主画卷自动退后虚焦（电影拉焦景深） */
-.shell{transition:transform .32s cubic-bezier(.22,1,.36,1),filter .32s ease}
-body.has-sheet .shell{transform:scale(.986);filter:blur(3.5px) saturate(.92)}
+/* 打开弹窗/抽屉时主画卷自动退后虚焦（仅宽屏桌面启用，避免触屏平板 transform/filter 导致点击偏移或卡片短暂隐身） */
+@media (min-width:1280px) and (hover:hover){
+  .shell{transition:filter .28s ease}
+  body.has-sheet .shell{filter:blur(3px) saturate(.92)}
+}
 
 /* ---- 宣纸朱砂题签连斩提示（清雅不喧宾夺主，彻底去黑底霓虹感） ---- */
 #combo-banner{
@@ -152,7 +154,7 @@ body.has-sheet .shell{transform:scale(.986);filter:blur(3.5px) saturate(.92)}
 .combo-sub{font-family:var(--serif);font-size:12px;color:var(--rouge);font-weight:600;letter-spacing:.08em}
 
 [hidden]{display:none !important}
-button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 input,select,textarea{
   font-family:var(--font);color:var(--text);background:var(--surface-solid);
   border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14.5px;
@@ -160,7 +162,7 @@ input,select,textarea{
 }
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rouge);box-shadow:0 0 0 3px var(--rouge-light)}
 :focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
-select{padding-right:10px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+select{padding-right:28px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 a{color:var(--rouge);text-decoration:none}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -397,9 +399,11 @@ html[data-theme="minimal"] .fx-toggle{opacity:.42;pointer-events:none}
   position:relative;overflow:hidden;
   display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 22px;border-radius:999px;
   background:var(--rouge);color:#FFFDF9;font-size:14px;font-weight:600;letter-spacing:.04em;
-  box-shadow:0 6px 20px rgba(168,72,79,.24);transition:all var(--t);
+  box-shadow:0 6px 20px var(--rouge-shadow);transition:all var(--t);
 }
-.hero-cta:hover{background:var(--rouge-deep);transform:translateY(-1px);box-shadow:0 9px 24px rgba(168,72,79,.32)}
+@media (hover:hover) and (pointer:fine){
+  .hero-cta:hover{background:var(--rouge-deep);transform:translateY(-1px);box-shadow:0 9px 24px var(--rouge-shadow)}
+}
 .hero-sec-btn{
   display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;
   background:var(--surface-solid);border:1px solid var(--border2);color:var(--text);
@@ -472,7 +476,7 @@ html[data-theme="minimal"] .fx-toggle{opacity:.42;pointer-events:none}
 #exam-timer.urgent{background:var(--red-l);color:var(--red);border-color:var(--red-b)}
 
 .quiz-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:14px}
-.quiz-setup select{height:40px;padding:0 11px;font-size:13.5px;min-width:0;width:100%}
+.quiz-setup select{height:40px;padding:0 28px 0 11px;font-size:13.5px;min-width:0;width:100%}
 .quiz-setup .btn{min-height:40px;height:40px;padding:0 12px;font-size:13px}
 .exam-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:14px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--rouge-border)}
 .exam-strip-label{font-family:var(--serif);font-size:13.5px;font-weight:700;color:var(--rouge)}
@@ -514,11 +518,15 @@ html[data-theme="minimal"] .fx-toggle{opacity:.42;pointer-events:none}
   display:flex;align-items:flex-start;gap:13px;width:100%;text-align:left;min-height:54px;
   padding:14px 16px;border-radius:11px;background:var(--surface2);
   border:1px solid var(--border);
-  transition:transform .16s ease,background var(--t),border-color var(--t),box-shadow var(--t);
+  touch-action:manipulation;cursor:pointer;
+  transition:transform .14s ease,background var(--t),border-color var(--t),box-shadow var(--t);
   font-size:15px;line-height:1.6;
 }
-.opt-btn:hover:not(:disabled){border-color:var(--rouge-border);background:var(--surface-solid);transform:translateX(3px);box-shadow:0 4px 14px rgba(48,36,32,.05)}
-.opt-btn:active:not(:disabled){transform:scale(.99)}
+.opt-btn *{pointer-events:none}
+@media (hover:hover) and (pointer:fine){
+  .opt-btn:hover:not(:disabled){border-color:var(--rouge-border);background:var(--surface-solid);transform:translateX(3px);box-shadow:0 4px 14px rgba(48,36,32,.05)}
+}
+.opt-btn:active:not(:disabled){transform:scale(.99);border-color:var(--rouge-border);background:var(--surface-solid)}
 .opt-btn .opt-letter{
   flex:none;width:27px;height:27px;border-radius:7px;border:1px solid var(--border2);
   display:flex;align-items:center;justify-content:center;
@@ -689,10 +697,10 @@ html[data-theme="minimal"] .fx-toggle{opacity:.42;pointer-events:none}
   position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:580px;margin:0 auto;
   max-height:88dvh;overflow-y:auto;background:var(--surface-solid);border:1px solid var(--border2);
   border-bottom:none;border-radius:20px 20px 0 0;padding:12px 22px calc(24px + env(safe-area-inset-bottom));
-  transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.3,.9,.3,1),visibility .28s;
+  transform:translateY(105%);visibility:hidden;pointer-events:none;transition:transform .26s cubic-bezier(.3,.9,.3,1),visibility .26s;
   box-shadow:var(--shadow-lg);
 }
-.sheet.open{transform:none;visibility:visible}
+.sheet.open{transform:none;visibility:visible;pointer-events:auto}
 .sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--border2);margin:2px auto 14px}
 .sheet-title{font-family:var(--brush);font-size:25px;letter-spacing:.06em;margin-bottom:4px}
 .sheet-sub{font-size:12.5px;color:var(--text3);margin-bottom:14px;line-height:1.7}
@@ -737,8 +745,8 @@ details.legacy p{font-size:12px;color:var(--text3);line-height:1.7;margin:8px 0}
   transition:opacity .22s,transform .22s;max-width:88vw;text-align:center;display:flex;gap:12px;align-items:center;
   box-shadow:var(--shadow-lg);
 }
-#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#toast button{color:var(--rouge);font-weight:700;font-size:13.5px}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:none}
+#toast button{color:var(--rouge);font-weight:700;font-size:13.5px;pointer-events:auto}
 
 /* ---- 江湖境界 ---- */
 .rank-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -746,65 +754,97 @@ details.legacy p{font-size:12px;color:var(--text3);line-height:1.7;margin:8px 0}
 .rank-bar{height:5px;border-radius:99px;background:var(--surface3);overflow:hidden}
 .rank-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rouge-soft),var(--rouge));border-radius:99px;transition:width .5s ease}
 
-/* ---- 桌面端三栏画卷工作台 (>= 1024px) ---- */
-@media (min-width:1024px){
+/* ---- 平板竖屏适配（641px - 959px：iPad / 华为 / 小米平板竖屏，舒展阅读宽幅） ---- */
+@media (min-width:641px) and (max-width:959px){
+  .shell{max-width:780px;padding:0 24px calc(var(--tab-h) + 64px + env(safe-area-inset-bottom))}
+  .topbar{margin:0 -24px;padding:12px 24px}
+  #tabbar{max-width:620px}
+  .hero-scroll{padding:30px 28px 28px;min-height:244px}
+  .hero-inner{max-width:62%}
+  .hero-sakura-figure{width:258px;height:258px;right:-4px;bottom:-12px}
+  .hero-poem{display:none}
+  .quiz-card{padding:28px 26px 24px}
+  .opt-btn{min-height:58px;padding:15px 18px;font-size:15.5px}
+  .sheet{max-width:640px}
+}
+
+/* ---- 平板横屏 & 小屏笔记本：黄金双栏布局（960px - 1279px：左侧导航 + 宽阔主画卷，右侧不挤！） ---- */
+@media (min-width:960px){
   .topbar,#tabbar,.mobile-only{display:none !important}
   .shell{
-    max-width:1380px;padding:24px 28px 44px;
-    display:grid;grid-template-columns:242px minmax(0,1fr) 294px;gap:24px;align-items:start;
+    max-width:1160px;padding:20px 24px 40px;
+    display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px;align-items:start;
   }
   #sidebar{
-    display:flex;flex-direction:column;position:sticky;top:24px;height:calc(100dvh - 48px);overflow-y:auto;
+    display:flex;flex-direction:column;position:sticky;top:20px;max-height:calc(100dvh - 40px);overflow-y:auto;
     background:var(--surface);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    border:1px solid var(--border);border-radius:16px;padding:16px 14px;
+    border:1px solid var(--border);border-radius:16px;padding:14px 12px;
     box-shadow:var(--hairline),var(--shadow-sm);
   }
-  .side-brand{padding:2px 6px 14px;border-bottom:1px solid var(--border)}
-  .side-nav{display:flex;flex-direction:column;gap:3px;margin-top:12px}
+  .side-brand{padding:2px 4px 12px;border-bottom:1px solid var(--border)}
+  .side-nav{display:flex;flex-direction:column;gap:2px;margin-top:10px}
   .side-btn{
-    display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 12px;border-radius:10px;
-    font-family:var(--serif);font-size:14px;font-weight:600;color:var(--text2);transition:all var(--t);text-align:left;
+    display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 11px;border-radius:10px;
+    font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--text2);transition:all var(--t);text-align:left;
   }
-  .side-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .side-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .side-btn:hover{background:var(--surface2);color:var(--rouge)}
   .side-btn.on{background:var(--rouge-light);color:var(--rouge);box-shadow:inset 0 0 0 1px var(--rouge-border)}
   .side-btn .nav-badge{margin-left:auto}
-  .side-section-label{font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--text3);padding:14px 10px 7px}
-  .side-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 2px}
-  .side-actions .btn{min-height:36px;font-size:12.5px;padding:0 8px}
-  .side-toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .side-section-label{font-family:var(--serif);font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--text3);padding:11px 8px 6px}
+  .side-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 2px}
+  .side-actions .btn{min-height:34px;font-size:12px;padding:0 8px}
+  .side-toggles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
   .mini-toggle{
-    height:34px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);
+    height:32px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);
     font-size:12px;font-weight:600;color:var(--text2);display:inline-flex;align-items:center;justify-content:center;gap:5px;
     transition:all var(--t);
   }
   .mini-toggle:hover{border-color:var(--rouge-border);color:var(--rouge)}
   .mini-toggle.on{background:var(--rouge-light);border-color:var(--rouge-border);color:var(--rouge)}
-  .side-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:center}
+  .side-footer{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:center}
   .side-footer .me-btn{flex:1;justify-content:flex-start}
 
   #main-stage{min-width:0}
   .view{padding-top:0}
   .search-wrap{top:0;padding-top:2px}
+  .hero-scroll{padding:30px 28px 28px;min-height:256px}
+  .hero-inner{max-width:60%}
+  .hero-sakura-figure{width:278px;height:278px;right:-6px;bottom:-12px}
+  .hero-poem{display:none}
+  .hero-num{font-size:58px}
+  .quiz-card{padding:28px 28px 24px}
+  .opt-btn{min-height:56px;padding:15px 18px;font-size:15.5px}
+  #toast{bottom:24px}
+  .sheet{bottom:auto;top:50%;transform:translateY(-46%) scale(.98);opacity:0;border-radius:18px;border:1px solid var(--border2);padding:20px 24px 24px;max-height:84dvh}
+  .sheet.open{transform:translateY(-50%) scale(1);opacity:1}
+  .sheet-handle{display:none}
+}
+
+/* ---- 宽屏桌面三栏画卷工作台 (>= 1280px：充裕三栏，零挤压零重叠) ---- */
+@media (min-width:1280px){
+  .drawer-only{display:none !important}
+  .shell{
+    max-width:1380px;padding:24px 28px 44px;
+    grid-template-columns:242px minmax(0,1fr) 294px;gap:24px;
+  }
+  #sidebar{height:calc(100dvh - 48px);top:24px;padding:16px 14px}
+  .side-btn{height:40px;font-size:14px}
+  .side-section-label{padding:13px 10px 7px}
+  .side-footer{margin-top:auto;padding-top:12px}
   .hero-scroll{padding:32px 30px 30px;min-height:268px}
   .hero-sakura-figure{width:300px;height:300px;right:-4px;bottom:-14px}
-  .hero-poem{right:286px}
+  .hero-poem{display:block;right:286px}
   .hero-num{font-size:64px}
-  .quiz-card{padding:28px 28px 24px}
-
   #aside-panel{display:flex;flex-direction:column;gap:14px;position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow-y:auto}
   .aside-card{background:var(--surface);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--hairline),var(--shadow-sm)}
   .aside-title{font-family:var(--serif);font-size:12.5px;font-weight:700;letter-spacing:.1em;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
   .kbd-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;font-size:12px;color:var(--text2)}
   .kbd-item{display:flex;align-items:center;gap:6px}
   kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:6px;background:var(--surface2);border:1px solid var(--border2);font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text)}
-  #toast{bottom:28px}
-  .sheet{bottom:auto;top:50%;transform:translateY(-46%) scale(.98);opacity:0;border-radius:18px;border:1px solid var(--border2);padding:20px 24px 24px;max-height:84dvh}
-  .sheet.open{transform:translateY(-50%) scale(1);opacity:1}
-  .sheet-handle{display:none}
 }
 
-@media (max-width:560px){
+@media (max-width:640px){
   .quiz-setup{grid-template-columns:1fr 1fr}
   .hero-scroll{padding:22px 18px 20px;min-height:220px}
   .hero-inner{max-width:74%}
@@ -1027,7 +1067,7 @@ details.legacy p{font-size:12px;color:var(--text3);line-height:1.7;margin:8px 0}
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <span id="exam-timer" hidden></span>
-          <button class="btn small mobile-only" id="mobile-sheet-btn">答题卡</button>
+          <button class="btn small drawer-only" id="mobile-sheet-btn">答题卡</button>
         </div>
       </div>
 
@@ -1798,8 +1838,8 @@ const JianghuFX={
     this.lastScrollY=this.scrollY;
     this.scrollVel+=(dScroll-this.scrollVel)*0.18;
 
-    /* Hero 长卷内部 Z 轴分层景深视差：诗句(中后层) vs 小樱立绘(前景层) */
-    if(this.mode==='full'&&this.w>=1024){
+    /* Hero 长卷内部 Z 轴分层景深视差：仅宽屏桌面启用，平板触屏不抢占重绘 */
+    if(this.mode==='full'&&this.w>=1280){
       const fig=document.getElementById('hero-sakura-figure');
       const poem=document.querySelector('.hero-poem');
       if(fig)fig.style.transform=`translate3d(${(-this.parallax.cx*13).toFixed(1)}px,${(-this.parallax.cy*7).toFixed(1)}px,0)`;
@@ -1879,12 +1919,15 @@ const JianghuFX={
 };
 
 function attachButtonRipples(){
-  document.addEventListener('pointerdown',e=>{
-    const btn=e.target.closest('.btn, .opt-btn, .hero-cta');
+  /* 仅在 click 时为普通按钮添加淡墨涟漪，绝不在 pointerdown 修改 .opt-btn DOM（彻底杜绝 iPad/平板触屏吞点击） */
+  document.addEventListener('click',e=>{
+    if(Theme.current==='minimal')return;
+    const btn=e.target.closest('.btn, .hero-cta');
     if(!btn||btn.disabled)return;
     const r=btn.getBoundingClientRect(),rip=document.createElement('span'),size=Math.max(r.width,r.height)*0.55;
     rip.className='ink-ripple';rip.style.width=rip.style.height=size+'px';
-    rip.style.left=(e.clientX-r.left-size/2)+'px';rip.style.top=(e.clientY-r.top-size/2)+'px';
+    const x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
+    rip.style.left=(x-r.left-size/2)+'px';rip.style.top=(y-r.top-size/2)+'px';
     btn.appendChild(rip);setTimeout(()=>rip.remove(),660);
   });
 }
@@ -2098,9 +2141,9 @@ function renderAnswerSheet(){
   ['aside-grid-filters','drawer-grid-filters'].forEach(id=>{const box=document.getElementById(id);if(!box)return;$$('.chip',box).forEach(c=>c.classList.toggle('on',c.dataset.gf===AnswerGridFilter));});
 }
 function jumpToQuestion(idx){
+  closeSheet('drawer-sheet');
   if(Exam.active){if(idx>=0&&idx<Exam.pool.length){Exam.idx=idx;Exam.renderQ();}}
   else{if(idx>=0&&idx<Quiz.queue.length){Quiz.done=false;Quiz.idx=idx;Quiz.selected=new Set();Quiz.saveSession();Quiz.render();}}
-  closeSheet('drawer-sheet');
 }
 
 /* ================= 刷题 + 背题 ================= */
@@ -2140,10 +2183,10 @@ const Quiz={
         let cls='';
         if(reveal){if(letters.includes(o.key))cls=' is-correct';else if(st&&(st.selected||[]).includes(o.key))cls=' is-wrong';}
         else if(this.selected.has(o.key))cls=' selected';
-        return `<button class="opt-btn${cls}" data-key="${o.key}" ${reveal?'disabled':''} onclick="Quiz.choose('${o.key}',event)"><span class="opt-letter">${o.key}</span><span>${esc(o.text)}</span></button>`;
+        return `<button type="button" class="opt-btn${cls}" data-opt-key="${o.key}" ${reveal?'disabled':''}><span class="opt-letter">${o.key}</span><span>${esc(o.text)}</span></button>`;
       }).join('')+'</div>';
     }else{
-      optsHtml=reveal?`<div class="panel" style="background:var(--surface2)"><b>心法答案</b><div style="margin-top:6px;line-height:1.75">${fm(q.answer||'暂无参考答案')}</div></div>`:`<div class="quiz-opts"><button class="opt-btn" data-key="?" onclick="Quiz.revealShort(this)"><span class="opt-letter">?</span><span>此为思考/简答题，先心中默答，点此亮剑核对（Space）</span></button></div>`;
+      optsHtml=reveal?`<div class="panel" style="background:var(--surface2)"><b>心法答案</b><div style="margin-top:6px;line-height:1.75">${fm(q.answer||'暂无参考答案')}</div></div>`:`<div class="quiz-opts"><button type="button" class="opt-btn" data-short="1"><span class="opt-letter">?</span><span>此为思考/简答题，先心中默答，点此亮剑核对（Space）</span></button></div>`;
     }
     card.classList.remove('slash-ok','shake');if(st&&st.ok===true)card.classList.add('slash-ok');
     card.innerHTML=`
@@ -2165,7 +2208,7 @@ const Quiz={
         <div id="q-note-wrap"${note?'':' hidden'}><textarea class="note-area" id="q-note-area" placeholder="写下你的速记口诀，自动保存…">${esc(note)}</textarea></div>
       </div>
       <div class="quiz-foot-meta">${masteryBtns(q.id)}<span class="muted">下次复盘：${Progress.nextLabel(q.id)}</span></div>`;
-    card.classList.remove('card-in');void card.offsetWidth;card.classList.add('card-in');
+    if(card.dataset.qid!==q.id){card.dataset.qid=q.id;card.classList.remove('card-in');void card.offsetWidth;card.classList.add('card-in');}
     document.getElementById('q-star-btn').onclick=async()=>{const on=await Progress.toggleStar(q.id);toast(on?'已收入秘藏星标':'已移出秘藏');this.render();};
     const nt=document.getElementById('q-note-toggle'),nw=document.getElementById('q-note-wrap'),na=document.getElementById('q-note-area');
     nt.onclick=()=>{nw.hidden=!nw.hidden;if(!nw.hidden)na.focus();};
@@ -2233,8 +2276,9 @@ const Exam={
     document.getElementById('exam-timer').hidden=false;this.tick();
     const sel=new Set(this.answers[q.id]||[]),fb=document.getElementById('quiz-feedback');fb.className='';fb.textContent='';
     document.getElementById('quiz-submit-multi').hidden=true;document.getElementById('quiz-prev').disabled=this.idx<=0;document.getElementById('quiz-next').hidden=this.idx>=total-1;
-    card.innerHTML=`<div class="quiz-meta"><span class="qnum">${esc(formatQLabel(q))}</span><span class="tag subj">${esc(subjectOf(q))}</span><span class="tag">${esc(catOf(q))}</span></div><div class="quiz-stem">${fm(q.stem)}</div><div class="quiz-opts">${q.options.map(o=>`<button class="opt-btn${sel.has(o.key)?' selected':''}" data-key="${o.key}" onclick="Exam.choose('${o.key}')"><span class="opt-letter">${o.key}</span><span>${esc(o.text)}</span></button>`).join('')}</div>`;
-    card.classList.remove('card-in');void card.offsetWidth;card.classList.add('card-in');renderAnswerSheet();
+    card.innerHTML=`<div class="quiz-meta"><span class="qnum">${esc(formatQLabel(q))}</span><span class="tag subj">${esc(subjectOf(q))}</span><span class="tag">${esc(catOf(q))}</span></div><div class="quiz-stem">${fm(q.stem)}</div><div class="quiz-opts">${q.options.map(o=>`<button type="button" class="opt-btn${sel.has(o.key)?' selected':''}" data-opt-key="${o.key}"><span class="opt-letter">${o.key}</span><span>${esc(o.text)}</span></button>`).join('')}</div>`;
+    if(card.dataset.qid!==q.id){card.dataset.qid=q.id;card.classList.remove('card-in');void card.offsetWidth;card.classList.add('card-in');}
+    renderAnswerSheet();
   },
   choose(key){if(!this.active)return;const q=this.cur();if(!q)return;if(q.type==='multiple_choice'){const s=new Set(this.answers[q.id]||[]);if(s.has(key))s.delete(key);else s.add(key);this.answers[q.id]=[...s];this.renderQ();}else{this.answers[q.id]=[key];this.renderQ();}},
   prev(){if(this.idx>0){this.idx--;this.renderQ();}},
@@ -2273,8 +2317,8 @@ function goTab(name){
   closeKpPop();Store.currentPage=name;
   $$('.view').forEach(v=>v.hidden=true);$(views[name]).hidden=false;
   $$('#tabbar .tab-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
-  $$('#sidebar .side-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
-  const seb=document.getElementById('side-exam-btn');if(seb)seb.classList.remove('on');
+  $$('#sidebar .side-btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===name&&!(name==='quiz'&&Exam.active)));
+  const seb=document.getElementById('side-exam-btn');if(seb)seb.classList.toggle('on',name==='quiz'&&Exam.active);
   if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('side-btn'))document.activeElement.blur();
   movePill(name);syncAsideMode(name==='quiz');window.scrollTo({top:0,behavior:'instant'});
   if(name==='today')renderToday();if(name==='library')renderLibrary();if(name==='wrongbook')renderWrongBook();
@@ -2459,6 +2503,16 @@ function wire(){
   document.getElementById('exam-submit-btn').addEventListener('click',()=>Exam.submit(false));
   document.getElementById('exam-submit-top').addEventListener('click',()=>Exam.submit(false));
   document.getElementById('quiz-submit-multi').addEventListener('click',()=>Quiz.submitMulti());
+  /* 统一在 #quiz-card 上事件委托处理选项点击，彻底解决平板触屏/快速连点失灵 */
+  document.getElementById('quiz-card').addEventListener('click',e=>{
+    const opt=e.target.closest('.opt-btn');
+    if(!opt||opt.disabled)return;
+    if(opt.dataset.short==='1'){Quiz.revealShort(opt);return;}
+    const key=opt.dataset.optKey;
+    if(!key)return;
+    if(Exam.active)Exam.choose(key);
+    else Quiz.choose(key,e);
+  });
   document.getElementById('search-input').addEventListener('input',e=>{LibFilter.q=e.target.value.trim();renderLibrary();});
   document.getElementById('lib-chips').addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(!c)return;LibFilter.cat=c.dataset.cat;renderLibrary();});
   document.getElementById('lib-subject-chips').addEventListener('click',e=>{const st=e.target.closest('[data-star-only]');if(st){LibFilter.starOnly=!LibFilter.starOnly;renderLibrary();return;}const c=e.target.closest('[data-subject]');if(!c)return;LibFilter.starOnly=false;LibFilter.subject=c.dataset.subject;LibFilter.paper=null;LibFilter.cat='all';renderLibrary();});
